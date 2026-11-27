@@ -1,0 +1,200 @@
+
+/* =================================
+   BEYOND THE TECH GAP SOCIAL FOOTER
+================================= */
+
+.social-footer {
+  width: 100%;
+  padding: 20px 12px 14px;
+  margin-top: auto;
+  text-align: center;
+  box-sizing: border-box;
+
+  border-top: 1px solid var(--border-color, #263443);
+
+  background: transparent;
+}
+
+.social-footer-brand {
+  margin-bottom: 17px;
+}
+
+.social-brand-line {
+  display: block;
+  width: 35px;
+  height: 3px;
+  margin: 0 auto 10px;
+
+  background: linear-gradient(
+    90deg,
+    #00d9ff,
+    #e9ad24
+  );
+
+  border-radius: 5px;
+}
+
+.social-footer-brand h3 {
+  margin: 0;
+
+  color: var(--text-primary, #ffffff);
+
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.social-footer-brand p {
+  margin: 5px 0 0;
+
+  color: #00bcd4;
+
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.social-footer-heading {
+  display: block;
+  margin-bottom: 12px;
+
+  color: var(--text-secondary, #92a3b4);
+
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.social-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+}
+
+.social-footer-link {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  width: 37px;
+  height: 37px;
+
+  color: #ffffff;
+
+  border-radius: 10px;
+
+  text-decoration: none;
+
+  transition: transform 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.social-footer-link:hover {
+  transform: translateY(-4px);
+}
+
+.social-footer-link.instagram {
+  background: linear-gradient(
+    135deg,
+    #833ab4,
+    #e1306c,
+    #f77737
+  );
+}
+
+.social-footer-link.youtube {
+  background: #e62117;
+}
+
+.social-footer-link.telegram {
+  background: #229ed9;
+}
+
+.social-tooltip {
+  position: absolute;
+
+  bottom: 45px;
+  left: 50%;
+
+  padding: 5px 9px;
+
+  color: white;
+  background: #101923;
+
+  border: 1px solid #263443;
+  border-radius: 5px;
+
+  font-size: 9px;
+
+  white-space: nowrap;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transform: translateX(-50%) translateY(5px);
+
+  transition: 0.2s ease;
+}
+
+.social-footer-link:hover .social-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.social-footer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin-top: 18px;
+  padding-top: 12px;
+
+  border-top: 1px solid var(--border-color, #263443);
+}
+
+.social-footer-bottom span {
+  color: var(--text-secondary, #92a3b4);
+
+  font-size: 9px;
+}
+
+.social-copyright {
+  font-size: 8px !important;
+  opacity: 0.7;
+}
+
+
+/* LIGHT THEME */
+
+[data-theme="light"] .social-footer {
+  border-color: #e3e9ef;
+}
+
+[data-theme="light"] .social-footer-brand h3 {
+  color: #17212d;
+}
+
+[data-theme="light"] .social-footer-heading,
+[data-theme="light"] .social-footer-bottom span {
+  color: #526477;
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .social-footer {
+    padding: 15px 8px 12px;
+  }
+
+  .social-footer-links {
+    gap: 10px;
+  }
+
+  .social-footer-link {
+    width: 34px;
+    height: 34px;
+  }
+}
