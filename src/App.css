@@ -881,6 +881,21 @@ input:focus-visible {
   line-height: 1.7;
 }
 
+.roadmap-topics {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.roadmap-topics span {
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--subject-accent) 32%, transparent);
+  color: var(--subject-accent);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
 .roadmap-card-footer {
   gap: 12px;
   margin-top: 14px;

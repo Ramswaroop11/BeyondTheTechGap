@@ -119,9 +119,16 @@ function PDFError({ message, onRetry }) {
 // LAZY SCROLL PAGE
 // ==========================================
 
-function ScrollPage({ pageNumber, width, pageRatio, onPageError }) {
+function ScrollPage({
+  pageNumber,
+  width,
+  pageRatio,
+  onPageError,
+  onLaserMove,
+  onLaserLeave,
+}) {
   const [visible, setVisible] = useState(false);
-
+  
   const elementRef = useRef(null);
 
   useEffect(() => {
@@ -159,7 +166,11 @@ function ScrollPage({ pageNumber, width, pageRatio, onPageError }) {
       }}
     >
       {visible ? (
-        <div className="pdf-page-stage">
+        <div
+          className="pdf-page-stage"
+          onPointerMove={onLaserMove}
+          onPointerLeave={onLaserLeave}
+        >
           <Page
             pageNumber={pageNumber}
             width={width}
@@ -212,6 +223,42 @@ export default function PDFReader({ document: pdfDocument, onBack }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const [paginationPosition, setPaginationPosition] = useState(null);
+
+  // LASER POINTER
+  const [laserEnabled, setLaserEnabled] = useState(false);
+  const [laserColor, setLaserColor] = useState("#ff2020");
+  const [laserPoints, setLaserPoints] = useState([]);
+
+  const laserTimerRef = useRef(null);
+
+  const handleLaserMove = (e) => {
+    if (!laserEnabled || e.pointerType !== "mouse") return;
+
+    const point = {
+      x: e.clientX,
+      y: e.clientY,
+    };
+
+    setLaserPoints((previous) => [
+      ...previous.slice(-24),
+      point,
+    ]);
+
+    clearTimeout(laserTimerRef.current);
+
+    laserTimerRef.current = setTimeout(() => {
+      setLaserPoints([]);
+    }, 1000);
+  };
+
+  const handleLaserLeave = () => {
+    clearTimeout(laserTimerRef.current);
+    setLaserPoints([]);
+  };
+
+  useEffect(() => {
+    return () => clearTimeout(laserTimerRef.current);
+  }, []);
 
   // Refs
   const readerRef = useRef(null);
@@ -670,6 +717,34 @@ useLayoutEffect(() => {
 
   return (
     <section className="reader-page" ref={readerRef}>
+      {/* GLOWING LASER TRAIL - fixed viewport overlay */}
+      {laserEnabled && laserPoints.length > 1 && (
+        <svg className="laser-overlay" aria-hidden="true">
+          <defs>
+            <filter id="laser-glow">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+          </defs>
+          <polyline
+            points={laserPoints.map((point) => `${point.x},${point.y}`).join(" ")}
+            fill="none"
+            stroke={laserColor}
+            strokeWidth="12"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            filter="url(#laser-glow)"
+            opacity="0.8"
+          />
+          <polyline
+            points={laserPoints.map((point) => `${point.x},${point.y}`).join(" ")}
+            fill="none"
+            stroke={laserColor}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
       {/* HEADER */}
 
       <header className="reader-header">
@@ -696,7 +771,11 @@ useLayoutEffect(() => {
 
       {/* MAIN READER CANVAS */}
 
-      <main className="reader-canvas" ref={canvasRef}>
+      <main
+  className="reader-canvas"
+  ref={canvasRef}
+  
+>
         {/* LOADING */}
 
         {loading && !error && (
@@ -738,7 +817,11 @@ useLayoutEffect(() => {
 
               <div className="single-page-container">
                 {pageCount > 0 && (
-                  <div className="pdf-page-stage">
+                  <div
+                    className="pdf-page-stage"
+                    onPointerMove={handleLaserMove}
+                    onPointerLeave={handleLaserLeave}
+                  >
                     <Page
                       pageNumber={pageNumber}
                       width={pageWidth * scale}
@@ -768,6 +851,8 @@ useLayoutEffect(() => {
                     width={pageWidth * scale}
                     pageRatio={pageRatio}
                     onPageError={handlePageError}
+                    onLaserMove={handleLaserMove}
+                    onLaserLeave={handleLaserLeave}
                   />
                 ))}
               </div>
@@ -801,6 +886,34 @@ useLayoutEffect(() => {
 
                 <span>SINGLE PAGE</span>
               </button>
+
+  <button
+    className={laserEnabled ? "mode-active" : ""}
+    onClick={() => {
+      setLaserEnabled((current) => !current);
+      clearTimeout(laserTimerRef.current);
+      setLaserPoints([]);
+    }}
+    title="Toggle laser pointer"
+  >
+    <span>LASER</span>
+  </button>
+
+  <select
+    className="laser-color-select"
+    value={laserColor}
+    onChange={(e) => setLaserColor(e.target.value)}
+    title="Choose laser color"
+    aria-label="Laser color"
+  >
+    <option value="#ff2020">Red</option>
+    <option value="#111111">Black</option>
+    <option value="#00e676">Green</option>
+    <option value="#168cff">Blue</option>
+    <option value="#b34dff">Purple</option>
+    <option value="#ffffff">White</option>
+  </select>
+
             </div>
 
             {/* RIGHT: ZOOM */}

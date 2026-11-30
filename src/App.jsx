@@ -647,6 +647,15 @@ function App() {
 
                           <h3>{subject.name}</h3>
                           <p>{subject.description}</p>
+                          {subject.name === "JavaScript" && (
+                            <div
+                              className="roadmap-topics"
+                              aria-label="Related topics"
+                            >
+                              <span>HTML</span>
+                              <span>CSS</span>
+                            </div>
+                          )}
 
                           <div className="roadmap-card-footer">
                             <span className="roadmap-materials">

@@ -1196,3 +1196,42 @@
   pointer-events: none;
   -webkit-user-drag: none;
 }
+
+/* ==========================================
+   GLOWING TEACHING LASER
+========================================== */
+
+.laser-overlay {
+  position: fixed;
+  inset: 0;
+
+  width: 100vw;
+  height: 100vh;
+
+  z-index: 15;
+
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* LASER COLOR SELECTOR */
+
+.laser-color-select {
+  height: 30px;
+  max-width: 75px;
+
+  padding: 0 5px;
+
+  border: 1px solid rgba(0, 217, 255, 0.2);
+  border-radius: 4px;
+
+  background: #101923;
+  color: #ffffff;
+
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.laser-color-select:focus {
+  outline: 1px solid #00d9ff;
+}
