@@ -61,6 +61,14 @@ export const documents = {
       file: "/documents/javascript/javascript-fundamentals.pdf",
       pages: 99,
       size: "3.69 MB"
+    },
+    {
+      id: "Advanced-js-Dom",
+      title: "Advanced JavaScript DOM Manipulation",
+      description: "Advanced techniques for manipulating the DOM with JavaScript.",
+      file: "/documents/javascript/advanced-js-dom.pdf",
+      pages: 45,
+      size: "1.23 MB"
     }
   ],
 
