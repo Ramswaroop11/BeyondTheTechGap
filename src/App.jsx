@@ -163,7 +163,7 @@ function UpdateNotice({ onClose }) {
         </p>
 
         <div className="notice-highlight">
-          <strong>JavaScript</strong>
+          <strong>JavaScript & React</strong>
           <span>Updated learning materials are currently available.</span>
         </div>
 
