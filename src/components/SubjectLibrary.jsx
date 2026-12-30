@@ -52,7 +52,10 @@ export default function SubjectLibrary({ subject, onBack, onOpenDocument }) {
                 <p>{doc.description}</p>
 
                 <small>
-                  {doc.pages} pages · {doc.size}
+                  {doc.pages
+                    ? `${doc.pages} pages`
+                    : "Page count shown when opened"}
+                  {doc.size ? ` · ${doc.size}` : ""}
                 </small>
               </div>
 

@@ -54,7 +54,7 @@ function Watermark() {
 
 function PDFLoading({ progress, phase }) {
   return (
-    <div className="pdf-loading-screen">
+    <div className="pdf-loading-screen" role="status" aria-live="polite">
       <div className="pdf-loading-icon">
         <FileText size={32} />
       </div>
@@ -63,7 +63,15 @@ function PDFLoading({ progress, phase }) {
 
       <p>{phase}</p>
 
-      <div className="pdf-progress-track">
+      <div
+        className="pdf-progress-track"
+        role="progressbar"
+        aria-label="Loading notes"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progress === null ? undefined : progress}
+        aria-valuetext={progress === null ? phase : `${progress}%`}
+      >
         <div
           className={`pdf-progress-fill ${
             progress === null ? "indeterminate" : ""
@@ -124,6 +132,8 @@ function ScrollPage({
   width,
   pageRatio,
   onPageError,
+  onFirstPageLoad,
+  onFirstPageRender,
   onLaserMove,
   onLaserLeave,
 }) {
@@ -175,8 +185,11 @@ function ScrollPage({
             pageNumber={pageNumber}
             width={width}
             devicePixelRatio={2}
+            suspense={false}
             renderTextLayer={false}
             renderAnnotationLayer={false}
+            onLoadSuccess={pageNumber === 1 ? onFirstPageLoad : undefined}
+            onRenderSuccess={pageNumber === 1 ? onFirstPageRender : undefined}
             onLoadError={onPageError}
             loading={
               <div className="page-loading">Preparing page {pageNumber}...</div>
@@ -292,13 +305,9 @@ useLayoutEffect(() => {
 
   isMountedRef.current = true;
 
-  console.log("PDF READER MOUNTED");
-
   return () => {
 
     isMountedRef.current = false;
-
-    console.log("PDF READER UNMOUNTED");
 
   };
 
@@ -407,62 +416,34 @@ useLayoutEffect(() => {
   // ========================================
 
   const handleLoadSuccess = useCallback(
-  async (pdf) => {
+    (pdf) => {
+      if (!isCurrentRequest(documentKey)) return;
 
-    console.log("CALLBACK FIRED:", pdf.numPages);
+      setProgress(100);
+      setLoadingPhase("Preparing the first page...");
+      setPageCount(pdf.numPages);
+      setPageNumber(1);
+      setError("");
+    },
+    [documentKey, isCurrentRequest],
+  );
 
-    console.log("MOUNTED:", isMountedRef.current);
+  const handleFirstPageLoad = useCallback(
+    (page) => {
+      if (!isCurrentRequest(documentKey)) return;
 
-    console.log("CURRENT REQUEST:", {
-      active: activeLoadKeyRef.current,
-      expected: documentKey
-    });
-
-    if (!isCurrentRequest(documentKey)) {
-      console.error("PDF CALLBACK REJECTED");
-      return;
-    }
-
-    console.log("PDF CALLBACK ACCEPTED");
-
-    // KEEP THE REST OF YOUR EXISTING FUNCTION
-
-      try {
-        setProgress(100);
-
-        setLoadingPhase("Preparing document pages...");
-
-        const firstPage = await pdf.getPage(1);
-
-        if (!isCurrentRequest(documentKey)) return;
-
-        const viewport = firstPage.getViewport({
-          scale: 1,
-        });
-
-        const ratio = viewport.width / viewport.height;
-
-        setPageCount(pdf.numPages);
-        setPageNumber(1);
-
-        setPageRatio(ratio);
-
-        setPageWidth(calculatePageWidth());
-
-        setError("");
-        setLoading(false);
-      } catch (err) {
-        if (!isCurrentRequest(documentKey)) return;
-
-        console.error("PDF processing error:", err);
-
-        setLoading(false);
-
-        setError(err?.message || "Unable to process this PDF.");
-      }
+      const viewport = page.getViewport({ scale: 1 });
+      setPageRatio(viewport.width / viewport.height);
+      setPageWidth(calculatePageWidth());
     },
     [documentKey, isCurrentRequest, calculatePageWidth],
   );
+
+  const handleFirstPageRender = useCallback(() => {
+    if (!isCurrentRequest(documentKey)) return;
+
+    setLoading(false);
+  }, [documentKey, isCurrentRequest]);
 
   // ========================================
   // PDF LOAD ERROR
@@ -492,6 +473,7 @@ useLayoutEffect(() => {
 
       console.error("PDF page rendering error:", err);
 
+      setLoading(false);
       setError(err?.message || "Unable to render this PDF page.");
     },
     [documentKey, isCurrentRequest],
@@ -716,7 +698,7 @@ useLayoutEffect(() => {
   // ========================================
 
   return (
-    <section className="reader-page" ref={readerRef}>
+    <section className="reader-page" ref={readerRef} aria-busy={loading}>
       {/* GLOWING LASER TRAIL - fixed viewport overlay */}
       {laserEnabled && laserPoints.length > 1 && (
         <svg className="laser-overlay" aria-hidden="true">
@@ -764,8 +746,12 @@ useLayoutEffect(() => {
           </div>
         </div>
 
-        <div className="reader-document-count">
-          {pageCount > 0 ? `${pageCount} PAGES` : "LOADING"}
+        <div className="reader-document-count" aria-live="polite">
+          {pageCount > 0
+            ? `TOTAL PAGES: ${pageCount}`
+            : loading
+              ? "LOADING PAGES..."
+              : "PAGES UNAVAILABLE"}
         </div>
       </header>
 
@@ -791,7 +777,7 @@ useLayoutEffect(() => {
         
 <div
   className={
-    loading || error
+    error
       ? "pdf-hidden-document"
       : "pdf-visible-document"
   }
@@ -805,6 +791,7 @@ useLayoutEffect(() => {
           <PdfDocument
             key={documentKey}
             file={pdfDocument.file}
+            suspense={false}
             onLoadProgress={handleLoadProgress}
             onLoadSuccess={handleLoadSuccess}
             onLoadError={handleLoadError}
@@ -826,8 +813,15 @@ useLayoutEffect(() => {
                       pageNumber={pageNumber}
                       width={pageWidth * scale}
                       devicePixelRatio={2}
+                      suspense={false}
                       renderTextLayer={false}
                       renderAnnotationLayer={false}
+                      onLoadSuccess={
+                        pageNumber === 1 ? handleFirstPageLoad : undefined
+                      }
+                      onRenderSuccess={
+                        pageNumber === 1 ? handleFirstPageRender : undefined
+                      }
                       onLoadError={handlePageError}
                       loading={
                         <div className="page-loading">Preparing page...</div>
@@ -851,6 +845,8 @@ useLayoutEffect(() => {
                     width={pageWidth * scale}
                     pageRatio={pageRatio}
                     onPageError={handlePageError}
+                    onFirstPageLoad={handleFirstPageLoad}
+                    onFirstPageRender={handleFirstPageRender}
                     onLaserMove={handleLaserMove}
                     onLaserLeave={handleLaserLeave}
                   />
@@ -972,7 +968,7 @@ useLayoutEffect(() => {
             </button>
 
             <span className="pagination-count">
-              {pageNumber} / {pageCount}
+              PAGE {pageNumber} OF {pageCount}
             </span>
 
             <button onClick={nextPage} disabled={pageNumber >= pageCount}>

@@ -23,6 +23,7 @@ import {
 
 import { motion } from "framer-motion";
 
+import AnimatedBorder from "./components/AnimatedBorder";
 import HeroScene from "./components/HeroScene";
 import SocialFooter from "./components/SocialFooter";
 import SubjectLibrary from "./components/SubjectLibrary";
@@ -238,6 +239,10 @@ function App() {
     setSelectedDocument(null);
   };
 
+  const openDocument = (document) => {
+    setSelectedDocument((current) => current || document);
+  };
+
   // Dedicated PDF reading screen
   if (selectedDocument) {
     return (
@@ -258,31 +263,35 @@ function App() {
       className={`app-shell ${dark ? "dark" : "light"}`}
       data-theme={dark ? "dark" : "light"}
     >
-
       {/* SIDEBAR */}
 
       <aside
-        className={`sidebar ${
+        className={`sidebar rgb-frame ${
           mobileMenu ? "mobile-open" : ""
         }`}
       >
+        <AnimatedBorder />
 
-        <button
-          className="mobile-close"
-          onClick={() => setMobileMenu(false)}
-          aria-label="Close navigation"
-        >
-          <X />
-        </button>
+        <div className="sidebar-content">
+          <button
+            className="mobile-close"
+            onClick={() => setMobileMenu(false)}
+            aria-label="Close navigation"
+          >
+            <X />
+          </button>
 
         {/* BRAND */}
 
         <div className="brand">
 
-          <img
-            src="/logo.png"
-            alt="Beyond The Tech Gap"
-          />
+          <div className="brand-logo-frame rgb-frame">
+            <img
+              src="/logo.png"
+              alt="Beyond The Tech Gap"
+            />
+            <AnimatedBorder />
+          </div>
 
           <div>
             <h2>
@@ -374,17 +383,20 @@ function App() {
 
         </div>
 
-        <SocialFooter />
+          <SocialFooter />
+        </div>
 
       </aside>
 
       {/* MAIN CONTENT */}
 
-      <main className="main-content">
+      <main className="main-content rgb-frame">
+        <AnimatedBorder />
 
         {/* TOPBAR */}
 
-        <header className="topbar">
+        <header className="topbar rgb-frame">
+          <AnimatedBorder />
 
           <button
             className="mobile-menu"
@@ -447,7 +459,7 @@ function App() {
             <SubjectLibrary
               subject={currentSubject}
               onBack={goHome}
-              onOpenDocument={setSelectedDocument}
+              onOpenDocument={openDocument}
             />
 
           ) : (
@@ -690,10 +702,13 @@ function App() {
 
               <div className="footer-brand">
 
-                <img
-                  src="/logo.png"
-                  alt="Beyond The Tech Gap"
-                />
+                <div className="footer-logo-frame rgb-frame">
+                  <img
+                    src="/logo.png"
+                    alt="Beyond The Tech Gap"
+                  />
+                  <AnimatedBorder radius={23} />
+                </div>
 
                 <div>
                   <strong>BEYOND THE TECH GAP</strong>

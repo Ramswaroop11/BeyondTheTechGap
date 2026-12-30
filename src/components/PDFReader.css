@@ -681,7 +681,7 @@
 }
 
 .pagination-count {
-  min-width: 55px;
+  min-width: 92px;
 
   color: #ffffff;
 
@@ -1170,7 +1170,7 @@
   }
 
   .pagination-count {
-    min-width: 43px;
+    min-width: 76px;
     font-size: 9px;
   }
 

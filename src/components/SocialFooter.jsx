@@ -15,14 +15,14 @@ export default function SocialFooter() {
       username: "@beyondthetechgap",
       url: "https://www.instagram.com/beyondthetechgap?avpt=MTE2cGN2YnJ0YjVkNg==",
       Icon: FaInstagram,
-      className: "instagram"
+      className: "instagram",
     },
     {
       name: "YouTube",
       username: "Beyond The Tech Gap",
       url: "https://youtube.com/@beyondthetechgap?si=U6Y_mTtsOZupbGr1",
       Icon: FaYoutube,
-      className: "youtube"
+      className: "youtube",
     },
     {
       name: "Telegram",
